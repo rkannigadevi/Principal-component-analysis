@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Understanding Principal Component Analysis (PCA) – Step by Step</title>
+    <meta name="description" content="A simple interactive educational website to help students understand the complete working of Primary Component Analysis (PCA) step by step.">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">PCA Step-by-Step <br><span style="font-size: 0.75rem; font-weight: 500; color: var(--text-light); display: block; margin-top: -2px;">by Dr. R. Kanniga Devi</span></div>
+        <ul class="nav-links">
+            <li><a href="#intro">1. Intro</a></li>
+            <li><a href="#variance">2. Variance</a></li>
+            <li><a href="#intuition">3. Intuition</a></li>
+            <li><a href="#steps">4. PCA Steps</a></li>
+            <li><a href="#example">5. Example</a></li>
+            <li><a href="#standardization">6. Standardization</a></li>
+            <li><a href="#covariance">7. Covariance</a></li>
+            <li><a href="#eigen">8. Eigenvalues</a></li>
+            <li><a href="#transformation">9. Transformation</a></li>
+            <li><a href="#python">10. Code</a></li>
+            <li><a href="#metrics">11. Metrics</a></li>
+            <li><a href="#summary">12. Summary</a></li>
+        </ul>
+        <div class="hamburger">
+            <span></span><span></span><span></span>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <h1>Understanding Principal Component Analysis (PCA)</h1>
+        <p>A step-by-step interactive tutorial</p>
+        <p style="font-weight: 600; color: var(--primary); margin-top: -0.5rem;">by Dr. R. Kanniga Devi</p>
+        <a href="#intro" class="btn primary-btn">Start Learning</a>
+    </header>
+
+    <main class="container">
+        <!-- Section 1: PCA Definition -->
+        <section id="intro" class="card fade-in">
+            <h2>1. What is PCA?</h2>
+            <p>Principal Component Analysis (PCA) is a dimensionality reduction technique (a data preprocessing technique) used in Machine Learning and Statistics that transforms correlated features into a smaller number of uncorrelated variables called <strong>Principal Components</strong>, while preserving maximum variance.</p>
+            
+            <div class="visual-diagram">
+                <div class="features-box">
+                    <h4>Original Features or Dimensions (Many)</h4>
+                    <ul>
+                        <li>Math</li>
+                        <li>Physics</li>
+                        <li>Chemistry</li>
+                    </ul>
+                </div>
+                <div class="arrow">
+                    ➔ <br><small>PCA</small>
+                </div>
+                <div class="components-box">
+                    <h4>Principal Components (Few)</h4>
+                    <ul>
+                        <li><strong>PC1:</strong> Science Ability</li>
+                        <li><strong>PC2:</strong> Subject Variation</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Variance Concept -->
+        <section id="variance" class="card fade-in">
+            <h2>2. Understanding Variance</h2>
+            <p><strong>Variance</strong> measures how much data spreads from the mean. High variance means data is spread out, low variance means it's clustered.</p>
+
+            <div class="grid-2">
+                <div class="variance-case">
+                    <h3>Case A (Low Variance)</h3>
+                    <p>Marks: 50, 50, 50, 50, 50</p>
+                    <div class="number-line" id="nl-low">
+                        <!-- Rendered via JS -->
+                    </div>
+                    <div class="stats">Mean = 50 | Variance = 0</div>
+                </div>
+                <div class="variance-case">
+                    <h3>Case B (High Variance)</h3>
+                    <p>Marks: 10, 30, 50, 70, 90</p>
+                    <div class="number-line" id="nl-high">
+                        <!-- Rendered via JS -->
+                    </div>
+                    <div class="stats">Mean = 50 | Variance &gt; 0</div>
+                </div>
+            </div>
+
+            <div class="interactive-calculator">
+                <h3>Interactive Variance Calculator</h3>
+                <p>Data: <span id="var-data-display">[2, 4, 6]</span></p>
+                <div class="calc-steps" id="var-steps"></div>
+                <button id="calc-var-btn" class="btn calc-btn">Compute Variance</button>
+            </div>
+        </section>
+
+        <!-- Section 3: PCA Intuition -->
+        <section id="intuition" class="card fade-in">
+            <h2>3. PCA Intuition</h2>
+            
+            <h3>Analogy 1: Student Marks</h3>
+            <p>Math and Physics are often correlated. A student good at one is usually good at the other. PCA combines them into a single score: <strong>PC1 = Overall Science Ability</strong>.</p>
+            
+            <div class="canvas-container">
+                <canvas id="pca-intuition-canvas" width="600" height="300"></canvas>
+            </div>
+            <div class="controls center mt-1">
+                 <button id="animate-axes-btn" class="btn">Show Principal Components</button>
+            </div>
+
+            <hr class="my-2">
+
+            <h3>Analogy 2: Photo Compression</h3>
+            <div class="flex-center space-around mt-2">
+                <div class="photo-box">10MB Image <br>(Much Redundancy)</div>
+                <div class="arrow">➔ <br><small>PCA</small></div>
+                <div class="photo-box small">2MB Image <br>(Core Features)</div>
+            </div>
+            <p class="center mt-1">PCA removes redundant information by finding the most important patterns.</p>
+        </section>
+
+        <!-- Section 4: The Steps of PCA -->
+        <section id="steps" class="card fade-in">
+            <h2>4. The Steps of PCA</h2>
+            <p>Before we run through a real mathematical example, here is a high-level overview of the 5 standard steps required to perform PCA:</p>
+            
+            <div class="steps-container">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <h4>Standardize the Data</h4>
+                    <p>Center the data so that each feature has a mean of zero.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <h4>Covariance Matrix</h4>
+                    <p>Calculate how features in the dataset correlate with one another.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <h4>Eigen Decomposition</h4>
+                    <p>Compute the Eigenvalues and Eigenvectors of the covariance matrix.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">4</div>
+                    <h4>Sort & Select</h4>
+                    <p>Rank the components by Eigenvalue (variance explained) and choose the top <strong>k</strong> components.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">5</div>
+                    <h4>Transform Data</h4>
+                    <p>Cast the original data onto the newly selected Principal Component axes.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: PCA Example Dataset -->
+        <section id="example" class="card fade-in">
+            <h2>5. PCA Worked Example Dataset</h2>
+            <div class="grid-2 align-center">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Study Hours (X1)</th>
+                            <th>Practice Hours (X2)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>A</td><td>2</td><td>1</td></tr>
+                        <tr><td>B</td><td>4</td><td>3</td></tr>
+                        <tr><td>C</td><td>6</td><td>5</td></tr>
+                    </tbody>
+                </table>
+                <div class="canvas-container small-canvas">
+                    <canvas id="scatter-dataset-canvas" width="300" height="300"></canvas>
+                </div>
+            </div>
+            <p class="center mt-1">Notice the strong positive correlation: as study hours increase, practice hours also increase.</p>
+        </section>
+
+        <!-- Section 6: Step 1 – Standardization -->
+        <section id="standardization" class="card fade-in">
+            <h2>5. Step 1: Standardization (Centering)</h2>
+            <p>Before PCA, data must be centered around the origin. This ensures the first principal component models the variance properly, not the mean.</p>
+            
+            <div class="interactive-standardize">
+                <p>Study Hours Mean = <strong id="mean-x1">?</strong> | Practice Hours Mean = <strong id="mean-x2">?</strong></p>
+                <button id="calc-mean-btn" class="btn calc-btn mt-1">Calculate Mean</button>
+                
+                <div id="centered-data-section" class="hidden mt-2">
+                    <table class="data-table mb-1">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>X1 - Mean</th>
+                                <th>X2 - Mean</th>
+                            </tr>
+                        </thead>
+                        <tbody id="centered-table-body">
+                            <!-- populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="canvas-container mt-2">
+                <canvas id="centering-canvas" width="600" height="300"></canvas>
+            </div>
+            <div class="controls center hidden mt-1" id="center-anim-controls">
+                <button id="animate-center-btn" class="btn primary-btn">Animate Centering</button>
+            </div>
+        </section>
+
+        <!-- Section 6: Covariance Matrix -->
+        <section id="covariance" class="card fade-in">
+            <h2>6. Covariance Matrix</h2>
+            <p>Covariance measures how two variables change together. It's the core statistical foundation of PCA.</p>
+            
+            <div class="cov-analogies">
+                <div class="cov-item">
+                    <span class="icon">↗️</span>
+                    <p>Positive Covariance<br><small>(Move same direction)</small></p>
+                </div>
+                <div class="cov-item">
+                    <span class="icon">↘️</span>
+                    <p>Negative Covariance<br><small>(Move opposite)</small></p>
+                </div>
+                <div class="cov-item">
+                    <span class="icon">🔀</span>
+                    <p>No Relation<br><small>(Independent)</small></p>
+                </div>
+            </div>
+
+            <div class="matrix-explanation">
+                <div class="matrix">
+                    <div class="row"><span>Var(X1)</span><span>Cov(X1,X2)</span></div>
+                    <div class="row"><span>Cov(X2,X1)</span><span>Var(X2)</span></div>
+                </div>
+                <ul style="text-align: left; margin-left:1rem;">
+                    <li><strong>Diagonal:</strong> Variance of each feature</li>
+                    <li><strong>Off-diagonal:</strong> Covariance between features</li>
+                </ul>
+            </div>
+
+            <div class="interactive-calculator mt-2">
+                <button id="calc-cov-btn" class="btn calc-btn">Calculate Matrix for Dataset</button>
+                <div id="cov-result" class="hidden center mt-1">
+                    <div id="cov-steps" class="calc-steps mb-1" style="display:none; text-align:left;"></div>
+                    <p>Var(X1)=4 | Var(X2)=4 | Cov(X1,X2)=4</p>
+                    <div class="matrix number-matrix mt-1">
+                        <div class="row"><span>4</span><span>4</span></div>
+                        <div class="row"><span>4</span><span>4</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 7: Eigenvalues -->
+        <section id="eigen" class="card fade-in">
+            <h2>7. Eigenvalues</h2>
+            <p>Eigenvalues represent the <strong>amount of variance</strong> captured in each direction when we decompose the Covariance matrix.</p>
+            <div class="interactive-calculator mt-2">
+                <p>Covariance Matrix:</p>
+                <div class="matrix number-matrix mt-1 mb-1">
+                    <div class="row"><span>4</span><span>4</span></div>
+                    <div class="row"><span>4</span><span>4</span></div>
+                </div>
+                
+                <div id="eigen-steps" class="calc-steps" style="display:none; text-align:left;"></div>
+                <div id="eigen-result" class="hidden mt-1">
+                    <p>Solving the characteristic equation gives:</p>
+                    <p class="highlight-math">λ₁ = 8, λ₂ = 0</p>
+                </div>
+                <button id="calc-eigen-btn" class="btn calc-btn mt-1">Show Step-by-Step Calculation</button>
+            </div>
+
+            <div class="grid-2 align-center mt-2">
+                <div class="variance-explained">
+                    <h3>Explained Variance</h3>
+                    <button id="calc-exp-var-btn" class="btn calc-btn mt-1 mb-1">Calculate Explained Variance</button>
+                    
+                    <div id="exp-var-steps" class="hidden">
+                        <p><strong>Add All Eigenvalues:</strong></p>
+                        <p style="margin-left: 1rem;">Total variance = 8 + 0 = <strong>8</strong></p>
+                        <p style="margin-left: 1rem;"><small><em>This represents the total information in the data.</em></small></p>
+                        
+                        <p class="mt-1"><strong>Calculate Percentage Contribution:</strong></p>
+                        <ul style="margin-left: 2rem;">
+                            <li>For first eigenvalue (PC1): <span style="font-family: monospace">8 / 8 = 100%</span></li>
+                            <li>For second eigenvalue (PC2): <span style="font-family: monospace">0 / 8 = 0%</span></li>
+                        </ul>
+
+                        <div style="background: #eff6ff; padding: 1rem; border-left: 3px solid var(--primary); margin-top: 1rem; border-radius: 6px;">
+                            <p style="margin-bottom:0.5rem; font-weight:bold;">It means:</p>
+                            <ul style="margin-left: 1.5rem; font-size: 0.95rem;">
+                                <li>First principal component contains <strong>100%</strong> of information.</li>
+                                <li>Second principal component contains <strong>0%</strong> of information.</li>
+                            </ul>
+                            <p style="margin-top:0.5rem; margin-bottom:0; font-weight:600; color:#1e3a8a;">→ So we can safely remove the second one.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="chart-container flex-center">
+                    <canvas id="pie-chart-canvas" width="200" height="200"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 8: Eigenvectors -->
+        <section id="eigenvectors" class="card fade-in">
+            <h2>8. Eigenvectors (Principal Components)</h2>
+            <p>The eigenvector represents the <strong>direction of maximum variance</strong>.</p>
+            
+            <div class="interactive-calculator mt-2">
+                <p>We solve for <strong>(A - λI)v = 0</strong> using our largest Eigenvalue (λ₁ = 8).</p>
+                
+                <div id="eigenvec-steps" class="calc-steps" style="display:none; text-align:left;"></div>
+                <div id="eigenvec-result" class="hidden mt-1">
+                    <p>Computed Eigenvector for λ₁: (1, 1)</p>
+                    <p>Normalized to unit length: <strong>(1/√2, 1/√2)</strong></p>
+                </div>
+                <button id="calc-eigenvec-btn" class="btn calc-btn mt-1">Show Step-by-Step Calculation</button>
+            </div>
+
+            <div class="canvas-container mt-2">
+                <canvas id="rotation-canvas" width="600" height="300"></canvas>
+            </div>
+            <div class="controls center mt-1">
+                <button id="animate-rotate-btn" class="btn">Rotate Axes to Align with Data</button>
+            </div>
+        </section>
+
+        <!-- Section 9: PCA Transformation -->
+        <section id="transformation" class="card fade-in">
+            <h2>9. PCA Transformation (Projection)</h2>
+            <p>Finally, we project the original data onto the new Principal Component axis (PC1).</p>
+            <div class="grid-2 mt-2 mb-2">
+                <div class="card" style="padding: 1.5rem; margin-bottom: 0; border: 1px solid var(--border); box-shadow: none;">
+                    <h3 class="center" style="font-size: 1.1rem; color: var(--primary);">Original Dataset</h3>
+                    <table class="data-table" style="margin-top: 0.5rem; font-size: 0.9rem;">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Study Hours</th>
+                                <th>Practice Hours</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>A</td><td>2</td><td>1</td></tr>
+                            <tr><td>B</td><td>4</td><td>3</td></tr>
+                            <tr><td>C</td><td>6</td><td>5</td></tr>
+                        </tbody>
+                    </table>
+                    <p class="center mt-1 mb-0" style="font-weight: bold; background: #e2e8f0; padding: 0.5rem; border-radius: 6px;">Dimensions = 2</p>
+                </div>
+                
+                <div class="card" style="padding: 1.5rem; margin-bottom: 0; border: 1px solid var(--border); box-shadow: none;">
+                    <h3 class="center" style="font-size: 1.1rem; color: #16a34a;">After PCA</h3>
+                    <table class="data-table" style="margin-top: 0.5rem; font-size: 0.9rem;">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>PC1</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>A</td><td>-4</td></tr>
+                            <tr><td>B</td><td>0</td></tr>
+                            <tr><td>C</td><td>4</td></tr>
+                        </tbody>
+                    </table>
+                    <p class="center mt-1 mb-0" style="font-weight: bold; background: #dcfce7; padding: 0.5rem; border-radius: 6px; color: #166534;">Dimensions = 1</p>
+                </div>
+            </div>
+            
+            <div class="formula-box">
+                <p><strong>Equation:</strong> PC1 = X1 + X2 <br><small>(Simplified projection without fraction for clarity)</small></p>
+            </div>
+
+            <div class="grid-2 align-center mt-2">
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Student</th><th>Centered (X1, X2)</th><th>PC1 Score</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>A</td><td>(-2, -2)</td><td>-4</td></tr>
+                        <tr><td>B</td><td>(0, 0)</td><td>0</td></tr>
+                        <tr><td>C</td><td>(2, 2)</td><td>4</td></tr>
+                    </tbody>
+                </table>
+                <div class="canvas-container small-canvas">
+                    <canvas id="collapse-canvas" width="300" height="150"></canvas>
+                </div>
+            </div>
+            <div class="controls center mt-1">
+                <button id="collapse-btn" class="btn calc-btn">Collapse 2D to 1D Line</button>
+            </div>
+        </section>
+
+        <!-- Section 10: Python Implementation -->
+        <section id="python" class="card fade-in">
+            <h2>10. Python Implementation</h2>
+            <p>In practice, library functions handle the math for us.</p>
+            
+            <pre class="code-block"><code>import numpy as np
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+from sklearn.metrics import mean_squared_error
+
+# Data
+X = np.array([[2, 1], [4, 3], [6, 5]])
+
+# Step 1: Standardize
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+
+# Step 2: Apply PCA
+pca = PCA(n_components=1)
+X_pca = pca.fit_transform(X_scaled)
+
+# Step 5: Transform data
+X_new = pca.transform(X_scaled)
+
+# Step 6: Print results
+evr = pca.explained_variance_ratio_
+cum_var = np.cumsum(evr)
+
+# Reconstruction MSE
+X_projected = pca.inverse_transform(X_new)
+mse = mean_squared_error(X_scaled, X_projected)
+
+print(f"EV Ratio: {evr}")
+print(f"Cumulative Variance: {cum_var}")
+print(f"Reconstruction MSE: {mse:.4f}")</code></pre>
+            
+            <button id="run-python-btn" class="btn primary-btn mt-2">Run Conceptual Steps</button>
+            <div id="python-output" class="terminal-output hidden mt-1"></div>
+        </section>
+
+        <!-- Section 11: Evaluation Metrics -->
+        <section id="metrics" class="card fade-in">
+            <h2>11. PCA Evaluation Metrics</h2>
+            <p>After performing PCA, we need ways to evaluate how well our Principal Components capture the original data. Here are 3 key metrics using our previous Eigenvalues (λ₁ = 8, λ₂ = 0).</p>
+            
+            <div class="metrics-detailed mt-2">
+                <!-- 1. Explained Variance Ratio -->
+                <div class="metric-detailed-card mb-2" style="background: white; border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 4px rgba(0,0,0,0.02);">
+                    <h3 style="color: var(--primary);">1. Explained Variance Ratio (EVR)</h3>
+                    <p>Measures the proportion of the dataset's total variance that is captured by a single principal component.</p>
+                    
+                    <div style="background: #eff6ff; padding: 1rem; border-left: 3px solid var(--primary); margin: 1rem 0; border-radius: 6px;">
+                        <strong>Formula:</strong> <span style="font-family: monospace; font-size: 1.1rem; color: #1d4ed8;">EVRᵢ = λᵢ / Σ(λ)</span>
+                    </div>
+                    
+                    <div class="grid-2 align-center mt-1">
+                        <div class="calc-steps" style="display: block; margin: 0; background: #f8fafc; border: 1px dashed #cbd5e1;">
+                            <strong>Calculation:</strong><br>
+                            Total Variance = λ₁ + λ₂ = 8 + 0 = 8<br><br>
+                            • EVR₁ = 8 / 8 = <strong>1.0 (100%)</strong><br>
+                            • EVR₂ = 0 / 8 = <strong>0.0 (0%)</strong>
+                        </div>
+                        <div class="visual-rep" style="text-align: center; background: #f8fafc; padding: 1rem; border-radius: 8px; border: 1px solid #e2e8f0;">
+                            <strong>Visual Representation:</strong>
+                            <div style="width: 100%; background: #e2e8f0; height: 30px; border-radius: 15px; margin-top: 15px; overflow: hidden; display: flex;">
+                                <div style="width: 100%; background: #4ade80; display: flex; align-items: center; justify-content: center; color: #064e3b; font-weight: bold; font-size: 0.9rem;">PC1 (100%)</div>
+                            </div>
+                            <div style="width: 100%; height: 30px; border-radius: 15px; margin-top: 5px; overflow: hidden; display: flex; align-items: center; justify-content: center; border: 1px dashed #f87171; color: #b91c1c; font-size: 0.9rem;">
+                                PC2 (0%)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analogy Note -->
+                <div class="mb-2">
+                    <button id="show-note-btn" class="btn calc-btn" style="width: 100%; border: 1px dashed var(--primary); background: #f8fafc;">💡 Show Note on Information Loss</button>
+                    <div id="analogy-note" class="hidden" style="background: #fef08a; padding: 1.5rem; border-left: 4px solid #eab308; border-radius: 8px; margin-top: 1rem; color: #854d0e;">
+                        <p>When a 2 MB image file is compressed to 1.5 MB, the compressed image typically does not retain 100% of the original information. Some fine details may be lost during the compression process. However, the image still appears visually similar to the original because most of the important information has been preserved. In many cases, the compressed image may retain approximately 80–90% of the essential visual information, even though its file size has been reduced.</p>
+                        
+                        <p><strong>A similar concept applies in Principal Component Analysis.</strong></p>
+                        
+                        <p>PCA reduces the number of dimensions (features) in a dataset by transforming the original variables into a smaller set of new variables called principal components. Each principal component captures a certain amount of the total variance (information) present in the dataset.</p>
+                        
+                        <p>Since PCA intentionally reduces the number of features, it is expected that some amount of information will be lost. Therefore, the total explained variance ratio of the selected principal components is usually less than 100%.</p>
+                        
+                        <p class="mt-1">For example, suppose PCA produces the following components:</p>
+                        <table style="width: 100%; margin: 0.5rem 0; background: white; border-radius: 6px; overflow: hidden; border: 1px solid #fde047;">
+                            <thead style="background: #fef9c3;">
+                                <tr>
+                                    <th style="padding: 0.5rem; text-align: left; border-bottom: 1px solid #fde047;">Principal Component</th>
+                                    <th style="padding: 0.5rem; text-align: left; border-bottom: 1px solid #fde047;">Explained Variance</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="padding: 0.5rem; border-bottom: 1px solid #fde047;">PC1</td>
+                                    <td style="padding: 0.5rem; border-bottom: 1px solid #fde047;">85%</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 0.5rem;">PC2</td>
+                                    <td style="padding: 0.5rem;">10%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        
+                        <p class="mt-1">The cumulative explained variance is:</p>
+                        <p style="font-family: monospace; font-size: 1.1rem; background: rgba(255,255,255,0.5); padding: 0.5rem; display: inline-block; border-radius: 4px;">85% + 10% = <strong>95%</strong></p>
+                        
+                        <p class="mt-1 mb-0" style="font-weight: 600;">This means that the two principal components together preserve 95% of the original information, while approximately 5% of the variance (information) is lost during dimensionality reduction.</p>
+                    </div>
+                </div>
+
+                <!-- 2. Cumulative Variance -->
+                <div class="metric-detailed-card mb-2" style="background: white; border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 4px rgba(0,0,0,0.02);">
+                    <h3 style="color: var(--primary);">2. Cumulative Variance</h3>
+                    <p>The running total of Explained Variance Ratios. It tells us how much total information we retain if we keep the top <em>k</em> components.</p>
+                    
+                    <div style="background: #eff6ff; padding: 1rem; border-left: 3px solid var(--primary); margin: 1rem 0; border-radius: 6px;">
+                        <strong>Formula:</strong> <span style="font-family: monospace; font-size: 1.1rem; color: #1d4ed8;">Cumulative_Varₖ = Σ(EVRᵢ) for i=1 to k</span>
+                    </div>
+                    
+                    <div class="grid-2 align-center mt-1">
+                        <div class="calc-steps" style="display: block; margin: 0; background: #f8fafc; border: 1px dashed #cbd5e1;">
+                            <strong>Calculation:</strong><br>
+                            • 1 Component: 100%<br>
+                            • 2 Components: 100% + 0% = <strong>100%</strong><br><br>
+                            <span style="color:#1e40af; font-weight:bold;">We reach 100% information retention with just 1 component!</span>
+                        </div>
+                        <div class="visual-rep flex-center" style="background: #f8fafc; padding: 1.5rem; border-radius: 8px; border: 1px solid #e2e8f0; height: 100%;">
+                            <div style="position: relative; width: 150px; height: 100px; border-bottom: 2px solid #94a3b8; border-left: 2px solid #94a3b8;">
+                                <div style="position: absolute; bottom: 0; left: 30px; width: 30px; height: 100%; background: #3b82f6; border-radius: 4px 4px 0 0;"></div>
+                                <div style="position: absolute; bottom: 0; left: 90px; width: 30px; height: 100%; background: #2563eb; border-radius: 4px 4px 0 0;"></div>
+                                <span style="position: absolute; bottom: -25px; left: 45px; font-size: 0.8rem; transform: translateX(-50%); font-weight:bold;">1 PC</span>
+                                <span style="position: absolute; bottom: -25px; left: 105px; font-size: 0.8rem; transform: translateX(-50%); font-weight:bold;">2 PCs</span>
+                                <span style="position: absolute; top: -10px; left: -45px; font-size: 0.8rem; font-weight:bold;">100% -</span>
+                                <span style="position: absolute; bottom: -10px; left: -35px; font-size: 0.8rem; font-weight:bold;">0% -</span>
+                                <div style="position: absolute; top:0; left:0; right:0; border-top: 1px dashed #cbd5e1;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Reconstruction Error (MSE) -->
+                <div class="metric-detailed-card" style="background: white; border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 4px rgba(0,0,0,0.02);">
+                    <h3 style="color: var(--primary);">3. Reconstruction Error (MSE)</h3>
+                    <p>Measures the loss of data quality (information) when we drop components and then try to reconstruct the original data.</p>
+                    
+                    <div style="background: #eff6ff; padding: 1rem; border-left: 3px solid var(--primary); margin: 1rem 0; border-radius: 6px;">
+                        <strong>Formula:</strong> <span style="font-family: monospace; font-size: 1.1rem; color: #1d4ed8;">MSE = (1/n) * Σ ||xᵢ - x̂ᵢ||²</span><br>
+                        <small>Where xᵢ is original data, and x̂ᵢ is reconstructed data.</small>
+                    </div>
+                    
+                    <div class="grid-2 align-center mt-1">
+                        <div class="calc-steps" style="display: block; margin: 0; background: #f8fafc; border: 1px dashed #cbd5e1;">
+                            <strong>Calculation:</strong><br>
+                            Since PC1 captures 100% of the variance, dropping PC2 loses 0% of the variance.<br><br>
+                            Because 100% of information is retained, the <strong>Reconstruction Error = 0</strong>.<br>
+                            <em>(The projected points fall perfectly back into place).</em>
+                        </div>
+                        <div class="visual-rep flex-center" style="background: #f8fafc; padding: 1.5rem; border-radius: 8px; border: 1px solid #e2e8f0; height: 100%;">
+                            <div style="display: flex; flex-direction: column; align-items: center; gap: 10px;">
+                                <div style="display: flex; align-items: center; gap: 15px; color: #1e293b; font-weight: bold; font-size: 1.1rem;">
+                                    <span style="background: #e2e8f0; padding: 5px 10px; border-radius: 6px;">Original Data</span> 
+                                    <span>≈</span>
+                                    <span style="background: #e2e8f0; padding: 5px 10px; border-radius: 6px;">Reconstructed</span>
+                                </div>
+                                <div style="margin-top: 5px; color: #16a34a; font-weight: bold; font-size: 1.2rem; background: #dcfce7; padding: 5px 15px; border-radius: 20px; border: 1px solid #86efac;">
+                                    MSE = 0.00
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 12: When NOT to Use PCA -->
+        <section id="not-pca" class="card fade-in">
+            <h2>12. When NOT to Use PCA</h2>
+            <div class="warning-cards">
+                <div class="warning-card">
+                    <div class="icon">🔍</div>
+                    <h4>When interpretability of original features is critical</h4>
+                </div>
+                <div class="warning-card">
+                    <div class="icon">🧩</div>
+                    <h4>When features are independent</h4>
+                    <p>If variables aren't correlated, PCA won't find meaningful relationships to reduce.</p>
+                </div>
+                <div class="warning-card">
+                    <div class="icon">📊</div>
+                    <h4>When dataset is too small</h4>
+                    <p>Needs sufficient samples to reliably estimate the covariance matrix.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 13: Summary -->
+        <section id="summary" class="card fade-in">
+            <h2>13. Summary</h2>
+            <table class="summary-table">
+                <tbody>
+                    <tr>
+                        <th>Purpose</th>
+                        <td>Dimensionality Reduction</td>
+                    </tr>
+                    <tr>
+                        <th>Input</th>
+                        <td>Correlated <strong>numeric features</strong></td>
+                    </tr>
+                    <tr>
+                        <th>Output</th>
+                        <td>Uncorrelated Principal Components</td>
+                    </tr>
+                    <tr>
+                        <th>Key Benefit</th>
+                        <td>
+                            <ul style="list-style-type: disc; margin-left: 1.5rem; font-weight: 500;">
+                                <li>Reducing dimensionality</li>
+                                <li>Removing feature correlation</li>
+                                <li>Reducing noise</li>
+                                <li>Improving computational speed</li>
+                                <li>Preventing overfitting</li>
+                                <li>Enabling data visualization (2D / 3D)</li>
+                            </ul>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+    </main>
+
+    <footer style="background-color: white; padding: 2rem; text-align: center; border-top: 1px solid var(--border); margin-top: 3rem;">
+        <p style="color: var(--text-light); font-weight: 500;">Interactive Education • Data Science Made Simple</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
